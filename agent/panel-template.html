@@ -1,0 +1,662 @@
+<title>Job panel</title>
+
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --surface-2: #f1f0eb;
+    --ink: #1c1e1b;
+    --muted: #6b6f68;
+    --line: #e2e1da;
+    --accent: #1f5d4c;
+    --accent-soft: #dde9e3;
+    --strong: #1c6f45;
+    --viable: #97690f;
+    --stretch: #4f617c;
+    --shadow: 0 1px 2px rgba(28, 30, 27, .06), 0 8px 24px -16px rgba(28, 30, 27, .28);
+    --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121513;
+      --surface: #1b1f1c;
+      --surface-2: #232823;
+      --ink: #e8eae5;
+      --muted: #99a096;
+      --line: #2c322d;
+      --accent: #74c3a6;
+      --accent-soft: #1e3a31;
+      --strong: #6cbf8e;
+      --viable: #d6a343;
+      --stretch: #93a7c4;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -16px rgba(0, 0, 0, .8);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #121513;
+    --surface: #1b1f1c;
+    --surface-2: #232823;
+    --ink: #e8eae5;
+    --muted: #99a096;
+    --line: #2c322d;
+    --accent: #74c3a6;
+    --accent-soft: #1e3a31;
+    --strong: #6cbf8e;
+    --viable: #d6a343;
+    --stretch: #93a7c4;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -16px rgba(0, 0, 0, .8);
+  }
+
+  :root[data-theme="light"] {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --surface-2: #f1f0eb;
+    --ink: #1c1e1b;
+    --muted: #6b6f68;
+    --line: #e2e1da;
+    --accent: #1f5d4c;
+    --accent-soft: #dde9e3;
+    --strong: #1c6f45;
+    --viable: #97690f;
+    --stretch: #4f617c;
+    --shadow: 0 1px 2px rgba(28, 30, 27, .06), 0 8px 24px -16px rgba(28, 30, 27, .28);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  header { display: flex; flex-direction: column; gap: 6px; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 400;
+    letter-spacing: -.015em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .sub { color: var(--muted); max-width: 62ch; margin: 0; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat .n {
+    font-family: var(--serif);
+    font-size: 30px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat .k {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .stat.is-accent { border-color: var(--accent); background: var(--accent-soft); }
+  .stat.is-accent .n, .stat.is-accent .k { color: var(--accent); }
+
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+
+  .tab {
+    appearance: none;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    padding: 10px 14px;
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+    margin-bottom: -1px;
+  }
+
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  .tab .c { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
+
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  input[type="search"], select {
+    font-family: var(--sans);
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+  }
+
+  input[type="search"] { flex: 1 1 240px; min-width: 180px; }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .clear {
+    appearance: none;
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 6px;
+  }
+
+  .clear:hover { color: var(--ink); }
+
+  .list { display: flex; flex-direction: column; gap: 10px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--line);
+    border-radius: 3px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  .card[data-v="Strong"] { border-left-color: var(--strong); }
+  .card[data-v="Viable"] { border-left-color: var(--viable); }
+  .card[data-v="Stretch"] { border-left-color: var(--stretch); }
+  .card.applied { border-left-color: var(--accent); }
+
+  .card-head { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+
+  .co { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+  .card h3 {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 400;
+    margin: 2px 0 0;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .date { font-family: var(--mono); font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 2px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+
+  .tag.is-remote { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+  .tag.theme { border-style: dashed; }
+
+  .verdict {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 2px;
+    color: #fff;
+  }
+
+  .verdict[data-v="Strong"] { background: var(--strong); }
+  .verdict[data-v="Viable"] { background: var(--viable); }
+  .verdict[data-v="Stretch"] { background: var(--stretch); }
+  .verdict[data-v="No verdict"], .verdict[data-v="Discarded"] { background: var(--muted); }
+  :root:not([data-theme="light"]) .verdict { color: #10120f; }
+  :root[data-theme="light"] .verdict { color: #fff; }
+
+  .gap {
+    font-size: 13.5px;
+    color: var(--muted);
+    background: var(--surface-2);
+    border-radius: 3px;
+    padding: 9px 12px;
+    line-height: 1.45;
+  }
+
+  .gap b { color: var(--ink); font-weight: 600; }
+
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    appearance: none;
+    font-family: var(--sans);
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+  .btn.primary:hover { opacity: .88; color: var(--bg); }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+  .cvchip {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 2px;
+    padding: 4px 8px;
+  }
+
+  .status { font-size: 13.5px; color: var(--muted); }
+  .status b { color: var(--ink); font-weight: 600; }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); }
+
+  table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 13.5px; }
+
+  th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 400;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    position: sticky;
+    top: 0;
+  }
+
+  td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.d { font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.why { color: var(--muted); max-width: 46ch; }
+  td.co-cell { font-weight: 600; }
+
+  a { color: var(--accent); }
+
+  .empty { padding: 40px 16px; text-align: center; color: var(--muted); font-family: var(--serif); font-size: 17px; }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 12px);
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    padding: 10px 16px;
+    border-radius: 3px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+    z-index: 10;
+    max-width: 90vw;
+  }
+
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow" id="t-eyebrow"></p>
+    <h1 id="t-title"></h1>
+    <p class="sub" id="t-sub"></p>
+  </header>
+
+  <section class="stats" id="stats"></section>
+
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab" role="tab" data-view="suggested" aria-selected="true"><span class="l"></span> <span class="c"></span></button>
+    <button class="tab" role="tab" data-view="applications" aria-selected="false"><span class="l"></span> <span class="c"></span></button>
+    <button class="tab" role="tab" data-view="discarded" aria-selected="false"><span class="l"></span> <span class="c"></span></button>
+  </div>
+
+  <div class="filters">
+    <input type="search" id="q" aria-label="Search">
+    <select id="f-theme" aria-label="Filter by theme"></select>
+    <select id="f-arr" aria-label="Filter by work arrangement"></select>
+    <select id="f-verdict" aria-label="Filter by verdict"></select>
+    <button class="clear" id="clear"></button>
+  </div>
+
+  <main id="panel"></main>
+
+  <footer id="t-footer"></footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const DATA = /*__DATA__*/{};
+
+  /* ---------- i18n ---------- */
+  const STRINGS = {
+    en: {
+      eyebrow: "Regina Helena · career consulting",
+      title: "Job panel",
+      sub: "Everything the daily search has turned up: what was suggested, what became an application, and what was discarded — with the reason. Updated on {date}.",
+      suggested: "Suggested", applications: "Applications", discarded: "Discarded",
+      statSuggested: "Jobs suggested", statApplications: "Applications sent", statDiscarded: "Discarded rows",
+      statStrong: "Strong verdict", statRemote: "Suggested fully remote",
+      search: "Search company, role or reason…",
+      allThemes: "All themes", allArrangements: "All arrangements", allVerdicts: "All verdicts",
+      clear: "Clear", gaps: "Gaps:", openJob: "Open posting ↗", noLink: "No link",
+      noLinkHint: "No link recorded in the history",
+      tailorCv: "Tailor CV", alreadySent: "Already sent", sentOn: "sent on {date}",
+      lastMove: "last movement", empty: "Nothing matches these filters.",
+      thDate: "Date", thCompany: "Company", thJob: "Job", thWhy: "Why it didn't make it", open: "open ↗",
+      copied: "Copied: {cmd} — paste it into Claude Code", copyFail: "Ask in the conversation: {cmd}",
+      footer: "Generated from jobs/history.md and jobs/applications.md. To refresh: python agent/build-panel.py",
+      cmd: "/tailor-cv"
+    },
+    pt: {
+      eyebrow: "Regina Helena · consultoria de carreira",
+      title: "Painel de vagas",
+      sub: "Tudo que a busca diária já levantou: o que foi sugerido, o que virou candidatura e o que foi descartado — com o motivo. Atualizado em {date}.",
+      suggested: "Sugeridas", applications: "Candidaturas", discarded: "Descartadas",
+      statSuggested: "Vagas sugeridas", statApplications: "Candidaturas enviadas", statDiscarded: "Linhas descartadas",
+      statStrong: "Veredicto forte", statRemote: "Sugeridas 100% remotas",
+      search: "Buscar empresa, cargo ou motivo…",
+      allThemes: "Todos os temas", allArrangements: "Todas as modalidades", allVerdicts: "Todos os veredictos",
+      clear: "Limpar", gaps: "Lacunas:", openJob: "Abrir vaga ↗", noLink: "Sem link",
+      noLinkHint: "Sem link registrado no histórico",
+      tailorCv: "Gerar CV", alreadySent: "Já enviada", sentOn: "enviada em {date}",
+      lastMove: "última movimentação", empty: "Nada com esses filtros.",
+      thDate: "Data", thCompany: "Empresa", thJob: "Vaga", thWhy: "Por que não entrou", open: "abrir ↗",
+      copied: "Copiado: {cmd} — cole no Claude Code", copyFail: "Peça na conversa: {cmd}",
+      footer: "Gerado a partir de jobs/history.md e jobs/applications.md. Para atualizar: python agent/build-panel.py",
+      cmd: "/tailor-cv"
+    },
+    es: {
+      eyebrow: "Regina Helena · consultoría de carrera",
+      title: "Panel de ofertas",
+      sub: "Todo lo que la búsqueda diaria ha encontrado: lo sugerido, lo que se convirtió en candidatura y lo descartado — con el motivo. Actualizado el {date}.",
+      suggested: "Sugeridas", applications: "Candidaturas", discarded: "Descartadas",
+      statSuggested: "Ofertas sugeridas", statApplications: "Candidaturas enviadas", statDiscarded: "Filas descartadas",
+      statStrong: "Veredicto fuerte", statRemote: "Sugeridas 100% remotas",
+      search: "Buscar empresa, puesto o motivo…",
+      allThemes: "Todos los temas", allArrangements: "Todas las modalidades", allVerdicts: "Todos los veredictos",
+      clear: "Limpiar", gaps: "Carencias:", openJob: "Abrir oferta ↗", noLink: "Sin enlace",
+      noLinkHint: "Sin enlace registrado en el histórico",
+      tailorCv: "Generar CV", alreadySent: "Ya enviada", sentOn: "enviada el {date}",
+      lastMove: "última actualización", empty: "Nada con estos filtros.",
+      thDate: "Fecha", thCompany: "Empresa", thJob: "Oferta", thWhy: "Por qué no entró", open: "abrir ↗",
+      copied: "Copiado: {cmd} — pégalo en Claude Code", copyFail: "Pídelo en la conversación: {cmd}",
+      footer: "Generado desde jobs/history.md y jobs/applications.md. Para actualizar: python agent/build-panel.py",
+      cmd: "/tailor-cv"
+    }
+  };
+
+  const LANG = (navigator.language || "en").slice(0, 2).toLowerCase();
+  const T = STRINGS[LANG] || STRINGS.en;
+  const t = (key, vars) => (T[key] || "").replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k]) || "");
+
+  const VERDICT_LABEL = {
+    en: { Strong: "Strong", Viable: "Viable", Stretch: "Stretch", Discarded: "Discarded", "No verdict": "No verdict" },
+    pt: { Strong: "Forte", Viable: "Viável", Stretch: "Alongado", Discarded: "Descartada", "No verdict": "Sem veredicto" },
+    es: { Strong: "Fuerte", Viable: "Viable", Stretch: "Ampliado", Discarded: "Descartada", "No verdict": "Sin veredicto" }
+  }[STRINGS[LANG] ? LANG : "en"];
+
+  const ARRANGEMENT_LABEL = {
+    en: { Remote: "Remote", Hybrid: "Hybrid", "On-site": "On-site", Unconfirmed: "Unconfirmed" },
+    pt: { Remote: "Remoto", Hybrid: "Híbrido", "On-site": "Presencial", Unconfirmed: "A confirmar" },
+    es: { Remote: "Remoto", Hybrid: "Híbrido", "On-site": "Presencial", Unconfirmed: "Por confirmar" }
+  }[STRINGS[LANG] ? LANG : "en"];
+
+  /* ---------- helpers ---------- */
+  const el = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const stripMd = (s) => String(s || "").replace(/\*\*/g, "").replace(/`/g, "");
+
+  let view = "suggested";
+  const filters = { q: "", theme: "", arrangement: "", verdict: "" };
+
+  /* ---------- static copy ---------- */
+  el("#t-eyebrow").textContent = t("eyebrow");
+  el("#t-title").textContent = t("title");
+  el("#t-sub").textContent = t("sub", { date: DATA.generated_on || "—" });
+  el("#q").placeholder = t("search");
+  el("#clear").textContent = t("clear");
+  el("#t-footer").textContent = t("footer");
+  document.title = t("title");
+  document.querySelectorAll(".tab").forEach((tab) => {
+    tab.querySelector(".l").textContent = t(tab.dataset.view);
+  });
+
+  /* ---------- summary ---------- */
+  function summary() {
+    const s = DATA.suggested, a = DATA.applications, d = DATA.discarded;
+    const cards = [
+      { n: s.length, k: t("statSuggested") },
+      { n: a.length, k: t("statApplications"), accent: true },
+      { n: d.length, k: t("statDiscarded") },
+      { n: s.filter((x) => x.verdict === "Strong").length, k: t("statStrong") },
+      { n: s.filter((x) => x.arrangement === "Remote").length, k: t("statRemote") }
+    ];
+    el("#stats").innerHTML = cards.map((c) =>
+      `<div class="stat${c.accent ? " is-accent" : ""}"><span class="n">${c.n}</span><span class="k">${esc(c.k)}</span></div>`
+    ).join("");
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.querySelector(".c").textContent = DATA[tab.dataset.view].length;
+    });
+  }
+
+  /* ---------- filters ---------- */
+  function options(sel, label, values, labelMap) {
+    el(sel).innerHTML = `<option value="">${esc(label)}</option>` +
+      [...new Set(values.filter(Boolean))].sort().map((v) =>
+        `<option value="${esc(v)}">${esc(labelMap ? (labelMap[v] || v) : v)}</option>`).join("");
+  }
+
+  function buildFilters() {
+    const all = [...DATA.suggested, ...DATA.applications, ...DATA.discarded];
+    options("#f-theme", t("allThemes"), all.map((x) => x.theme));
+    options("#f-arr", t("allArrangements"), all.map((x) => x.arrangement), ARRANGEMENT_LABEL);
+    options("#f-verdict", t("allVerdicts"), DATA.suggested.map((x) => x.verdict), VERDICT_LABEL);
+  }
+
+  function applyFilters(items) {
+    return items.filter((x) => {
+      if (filters.theme && x.theme !== filters.theme) return false;
+      if (filters.arrangement && x.arrangement !== filters.arrangement) return false;
+      if (filters.verdict && view === "suggested" && x.verdict !== filters.verdict) return false;
+      if (filters.q) {
+        const haystack = [x.company, x.title, x.detail, x.reason, x.gaps, x.status].join(" ").toLowerCase();
+        if (!haystack.includes(filters.q)) return false;
+      }
+      return true;
+    });
+  }
+
+  /* ---------- pieces ---------- */
+  function tags(x) {
+    const out = [];
+    if (x.arrangement) {
+      const cls = x.arrangement === "Remote" ? "tag is-remote" : "tag";
+      out.push(`<span class="${cls}">${esc(ARRANGEMENT_LABEL[x.arrangement] || x.arrangement)}</span>`);
+    }
+    if (x.theme) out.push(`<span class="tag theme">${esc(x.theme)}</span>`);
+    return out.join("");
+  }
+
+  function link(x) {
+    return x.url
+      ? `<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(t("openJob"))}</a>`
+      : `<button class="btn" disabled title="${esc(t("noLinkHint"))}">${esc(t("noLink"))}</button>`;
+  }
+
+  function suggestedCard(x) {
+    return `<article class="card${x.applied ? " applied" : ""}" data-v="${esc(x.verdict)}">
+      <div class="card-head">
+        <div><div class="co">${esc(x.company)}</div><h3>${esc(x.title)}</h3></div>
+        <span class="date">${esc(x.date)}</span>
+      </div>
+      <div class="tags">
+        <span class="verdict" data-v="${esc(x.verdict)}">${esc(VERDICT_LABEL[x.verdict] || x.verdict)}</span>
+        ${tags(x)}
+        ${x.applied ? `<span class="tag is-remote">${esc(t("alreadySent"))}</span>` : ""}
+      </div>
+      ${x.gaps ? `<p class="gap"><b>${esc(t("gaps"))}</b> ${esc(stripMd(x.gaps))}</p>` : ""}
+      <div class="actions">
+        ${link(x)}
+        <button class="btn primary" data-cv="${esc(x.company)}">${esc(t("tailorCv"))}</button>
+      </div>
+    </article>`;
+  }
+
+  function applicationCard(x) {
+    return `<article class="card applied">
+      <div class="card-head">
+        <div><div class="co">${esc(x.company)}</div><h3>${esc(x.title)}</h3></div>
+        <span class="date">${esc(t("sentOn", { date: x.date }))}</span>
+      </div>
+      <div class="tags">${tags(x)}</div>
+      <p class="status"><b>${esc(stripMd(x.status))}</b> · ${esc(t("lastMove"))}: ${esc(stripMd(x.updated))}</p>
+      <div class="actions">
+        ${link(x)}
+        ${x.cv ? `<span class="cvchip">${esc(x.cv)}</span>` : ""}
+      </div>
+    </article>`;
+  }
+
+  function discardedTable(items) {
+    if (!items.length) return `<p class="empty">${esc(t("empty"))}</p>`;
+    const rows = items.map((x) => `<tr>
+      <td class="d">${esc(x.date)}</td>
+      <td class="co-cell">${esc(x.company)}</td>
+      <td>${esc(x.title)}${x.url ? ` · <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(t("open"))}</a>` : ""}</td>
+      <td class="why">${esc(stripMd(x.reason))}</td>
+    </tr>`).join("");
+    return `<div class="tablewrap"><table>
+      <thead><tr><th>${esc(t("thDate"))}</th><th>${esc(t("thCompany"))}</th><th>${esc(t("thJob"))}</th><th>${esc(t("thWhy"))}</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    const items = applyFilters(DATA[view]);
+    el("#f-verdict").style.display = view === "suggested" ? "" : "none";
+    let html;
+    if (view === "discarded") {
+      html = discardedTable(items);
+    } else if (!items.length) {
+      html = `<p class="empty">${esc(t("empty"))}</p>`;
+    } else {
+      const mold = view === "suggested" ? suggestedCard : applicationCard;
+      html = `<div class="list">${items.map(mold).join("")}</div>`;
+    }
+    el("#panel").innerHTML = html;
+  }
+
+  /* ---------- events ---------- */
+  el("#tabs").addEventListener("click", (e) => {
+    const b = e.target.closest(".tab");
+    if (!b) return;
+    view = b.dataset.view;
+    document.querySelectorAll(".tab").forEach((tab) => tab.setAttribute("aria-selected", String(tab === b)));
+    render();
+  });
+
+  el("#q").addEventListener("input", (e) => { filters.q = e.target.value.trim().toLowerCase(); render(); });
+  el("#f-theme").addEventListener("change", (e) => { filters.theme = e.target.value; render(); });
+  el("#f-arr").addEventListener("change", (e) => { filters.arrangement = e.target.value; render(); });
+  el("#f-verdict").addEventListener("change", (e) => { filters.verdict = e.target.value; render(); });
+
+  el("#clear").addEventListener("click", () => {
+    Object.keys(filters).forEach((k) => filters[k] = "");
+    el("#q").value = ""; el("#f-theme").value = ""; el("#f-arr").value = ""; el("#f-verdict").value = "";
+    render();
+  });
+
+  let toastTimer;
+  function toast(msg) {
+    const node = el("#toast");
+    node.textContent = msg;
+    node.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove("on"), 3200);
+  }
+
+  el("#panel").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cv]");
+    if (!b) return;
+    const cmd = `${T.cmd} ${b.dataset.cv}`;
+    navigator.clipboard?.writeText(cmd).then(
+      () => toast(t("copied", { cmd })),
+      () => toast(t("copyFail", { cmd }))
+    );
+  });
+
+  summary();
+  buildFilters();
+  render();
+</script>

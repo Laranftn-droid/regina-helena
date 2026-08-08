@@ -1,18 +1,18 @@
 # ---------------------------------------------------------------
-# DADOS PESSOAIS — nunca vão para o GitHub.
-# O motor do projeto é público; o que ele sabe sobre você, não.
+# PERSONAL DATA — never goes to GitHub.
+# The engine is public; what it knows about you is not.
 # ---------------------------------------------------------------
-perfil/
-vagas/
-cvs/
+profile/
+jobs/
+resumes/
 
-# Credenciais e caches de autenticação
+# Credentials and auth caches
 *.msal_cache.json
 .msal_cache.json
 .env
 .claude/settings.local.json
 
-# Lixo de sistema
+# System noise
 __pycache__/
 *.pyc
 .DS_Store

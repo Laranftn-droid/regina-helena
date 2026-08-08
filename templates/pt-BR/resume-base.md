@@ -23,7 +23,7 @@
 > Uma linha sobre o que a empresa faz, se não for óbvia — ajuda o agente a entender o setor.
 
 - (o que você fazia, com o máximo de concretude)
-- (projetos nomeáveis, com a tecnologia/método que usou)
+- (projetos nomeáveis, com a tecnologia ou método que usou)
 - (números **reais** — se não lembrar o número, escreva sem número; nunca estime)
 
 ### <Cargo anterior> — <Empresa>, <Cidade, País> (<ano> – <ano>)

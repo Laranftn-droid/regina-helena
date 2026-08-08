@@ -1,15 +1,15 @@
 # Perfil
 
-> Preenchido na entrevista de onboarding em AAAA-MM-DD (skill `/comecar`). Hobbies e interesses são a matéria-prima da frente exploratória — não são enfeite: é de onde saem as vagas que você não sabia que queria.
+> Preenchido na entrevista de onboarding em AAAA-MM-DD (skill `/start`). Hobbies e interesses são a matéria-prima da frente exploratória — não são enfeite: é de onde saem as vagas que você não sabia que queria.
 
 ## Busca
 
 - **Objetivo geral:** (ex.: mudar de país, mudar de área, sair de um setor específico)
 - **Situação atual:** (empregada? desempregada? a busca é por urgência ou por transição?)
 - **Idiomas de trabalho:** (em que idiomas você topa ser entrevistada e trabalhar)
-- **Vagas presenciais/híbridas:** (quais cidades/regiões)
+- **Vagas presenciais/híbridas:** (quais cidades ou regiões)
 - **Vagas remotas:** (de onde topa trabalhar)
-- **Disponibilidade:** (prazo de aviso prévio, data possível de início)
+- **Disponibilidade:** (aviso prévio, data possível de início)
 - **Remuneração atual e histórica:** (**uso interno, para calibrar pretensão salarial — NUNCA entra em CV, carta ou material enviado a empresa**)
 
 ## Hobbies e interesses
@@ -42,4 +42,4 @@
 
 ## Mecanismo de feedback
 
-Após cada relatório, registre 👍/👎 por vaga (basta responder na conversa; o agente anota em `vagas/feedback.md`). A rotina diária LÊ esse arquivo antes de buscar: padrões com dislike não se repetem; padrões com like ganham peso. **É o que faz a busca ficar boa a partir da segunda semana.**
+Após cada relatório, registre 👍/👎 por vaga (basta responder na conversa; o agente anota em `jobs/feedback.md`). A rotina diária LÊ esse arquivo antes de buscar: padrões com dislike não se repetem; padrões com like ganham peso. **É o que faz a busca ficar boa a partir da segunda semana.**
